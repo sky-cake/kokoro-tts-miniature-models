@@ -1,0 +1,21 @@
+# Speech synthesis. Current Kokoro and Misaki PyPI releases exclude Python 3.13.
+kokoro ; python_version < "3.13"
+misaki[en] ; python_version < "3.13"
+kokoro @ https://github.com/hexgrad/kokoro/archive/refs/heads/main.tar.gz ; python_version >= "3.13"
+misaki[en] @ https://github.com/hexgrad/misaki/archive/refs/heads/main.tar.gz ; python_version >= "3.13"
+# Install the matching language model with: python -m spacy download en_core_web_sm
+spacy
+numpy
+soundfile
+onnxruntime
+
+# Model loading, training and export
+huggingface-hub
+transformers
+torch
+torchaudio
+onnx
+
+# Evaluation
+jiwer
+openai-whisper

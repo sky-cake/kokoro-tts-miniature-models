@@ -1,0 +1,6 @@
+venv/
+vendor/
+artifacts/
+__pycache__/
+*.pyc
+settings.json
