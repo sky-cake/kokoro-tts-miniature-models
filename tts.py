@@ -12,15 +12,14 @@ os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 os.environ["HF_HUB_OFFLINE"] = "1"
 
-import numpy as np
-import soundfile as sf
-
-import synthesis
-from corpus import OUT, SR, exported_voices, voice_key
+from voices import OUT, SR, exported_voices, onnx_name, voice_key
 
 
 def synthesize(texts, voice, speed, timings):
     """Load the voice once and join independent utterances with 150 ms of silence."""
+    import numpy as np
+    import synthesis
+
     start = perf_counter()
     model = synthesis.local(voice)
     loaded = perf_counter()
@@ -96,10 +95,12 @@ def main(argv=None):
     if args.output and args.output.suffix.lower() != ".wav":
         parser.error("--output must be a .wav file")
     folder = OUT / args.voice / "onnx"
-    if not all((folder / name).is_file() for name in ("config.json", "paradee_int8.onnx")):
+    if not all((folder / name).is_file() for name in ("config.json", onnx_name(args.voice))):
         parser.error(f"No exported model for {args.voice} in {folder}")
 
     try:
+        import soundfile as sf
+
         audio = synthesize(texts, args.voice, args.speed, args.timings)
         buffer = io.BytesIO()
         sf.write(buffer, audio, SR, format="WAV", subtype="PCM_16")

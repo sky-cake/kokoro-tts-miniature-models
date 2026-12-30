@@ -15,6 +15,7 @@ import soundfile as sf
 
 from corpus import (DEFAULT_SCREEN, LOCALES, OUT, SR, STUDENT, TRAINING, asset, encode,
                     english, load, manifest_path, pronunciation, rows, splits, voice_key)
+from voices import onnx_name
 
 ort.disable_telemetry_events()
 
@@ -84,13 +85,20 @@ def export(voice, smoke=False):
                     ck / "decoder/best.pt", "--text", ck / "text_side/best.pt",
                     "--voices", voice, "--config", cfg, "--out", dest], cwd=dest, check=True,
                    env={**os.environ, "ORT_DISABLE_TELEMETRY": "1"})
+    # The vendored exporter names both graphs after its upstream package.
+    # Store them per voice so each artifacts/<voice>/onnx folder is self-describing.
+    for quantized in (False, True):
+        produced = dest / f"paradee{'_int8' if quantized else ''}.onnx"
+        target = dest / onnx_name(voice, quantized)
+        if produced.exists():
+            produced.replace(target)
 
 
 def local(voice):
     """Open a previously distilled voice from artifacts/<voice>/onnx for CPU inference."""
     voice = voice_key(voice)
     dest = OUT / voice / "onnx"
-    return Speech(dest / "paradee_int8.onnx", json.loads((dest / "config.json").read_text()), voice)
+    return Speech(dest / onnx_name(voice), json.loads((dest / "config.json").read_text()), voice)
 
 
 def listening_page(split, voice=None, *, candidates=DEFAULT_SCREEN):
@@ -135,7 +143,7 @@ def compare(voice, split):
         sf.write(dest / f"student/{i:04d}.wav", audio, SR)
         sf.write(dest / f"teacher/{i:04d}.wav", row["audio"].numpy(), SR)
     listening_page(split, voice)
-    size = (OUT / voice / "onnx/paradee_int8.onnx").stat().st_size
+    size = (OUT / voice / "onnx" / onnx_name(voice)).stat().st_size
     result = dict(voice=voice, split=split, onnx_bytes=size, threads=1,
                   graph_x_realtime=seconds / elapsed, audio_seconds=seconds,
                   size_ok=size < 15_000_000, graph_speed_ok=seconds >= 20 * elapsed)

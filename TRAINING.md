@@ -25,7 +25,7 @@ Find the results under `artifacts/<voice>/`:
 
 | Path | Contents |
 |---|---|
-| `onnx/paradee_int8.onnx` and `onnx/config.json` | Keep these together for inference. |
+| `onnx/<voice>_int8.onnx` and `onnx/config.json` | Keep these together for inference. The FP32 graph is `onnx/<voice>.onnx`. |
 | `compare-val/val.html` | Listen to Kokoro and the distilled voice side by side. |
 | `compare-val/benchmark.json` | File size, audio duration and single-thread throughput. |
 | `compare-val/wer.json` and `compare-val/utmos.json` | Quality scores and differences from Kokoro. |

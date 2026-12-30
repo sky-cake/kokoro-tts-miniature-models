@@ -15,7 +15,7 @@ voice=${1-zf_xiaoyi}
 # Validate before using the ID in the log path or starting any GPU work.
 if (( $# > 1 )) || ! voice=$(venv/bin/python -c '
 import sys
-from corpus import voice_key
+from voices import voice_key
 try:
     print(voice_key(sys.argv[1]))
 except ValueError as exc:

@@ -1,7 +1,9 @@
 import io
+import tempfile
 import unittest
 import wave
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 from unittest.mock import patch
 
 from corpus import SR
@@ -37,6 +39,17 @@ class SpeechCLI(unittest.TestCase):
         self.assertTrue((samples[:100] > 0).all())
         self.assertFalse(samples[100:-200].any())
         self.assertTrue((samples[-200:] < 0).all())
+
+    def test_list_voices_uses_voice_specific_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "zf_xiaoyi" / "onnx"
+            dest.mkdir(parents=True)
+            (dest / "config.json").write_text("{}")
+            (dest / "zf_xiaoyi_int8.onnx").write_bytes(b"")
+            out = io.StringIO()
+            with patch("voices.OUT", Path(folder)), redirect_stdout(out):
+                main(["--list-voices"])
+            self.assertEqual(out.getvalue().splitlines(), ["zf_xiaoyi"])
 
     def test_empty_string_rejected(self):
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exit_info:
